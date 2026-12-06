@@ -1,21 +1,31 @@
 (function () {
   const DATA = window.SIGAS_DATA;
-  const STORAGE_KEY = "sigas_apicta_tutor_v1";
+  const STORAGE_KEY = "sigas_apicta_tutor_v2";
+  const SPEAKER_SVG = '<svg class="ic-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
 
   const state = loadState();
   let speechRate = 0.78;
-  let playAllQueue = false;
-  let slideMode = "full";
+  let activeDay = 0;
   let activeDissectIdx = 0;
 
-  // Quiz state
+  // Slide 11 state
+  let slideMode = "full";
+  let slideFocusView = true;
+  let activeSlideStep = 0;
+  let playAllQueue = false;
+
+  // Dictionary state
+  let activeDictCat = "all";
+
+  // Quiz & Builder state
   let quizIdx = 0;
   let quizScore = 0;
   let quizAnswered = false;
-
-  // Builder state
   let builderIdx = 0;
   let builderChosen = [];
+
+  // Q&A state
+  let openQnaId = 3; // Default open UPS battery question so user immediately sees it
 
   // Stopwatch state
   let timerRunning = false;
@@ -24,16 +34,12 @@
   let timerRaf = null;
 
   function defaultState() {
-    return {
-      roadmapDone: {},
-      masteredWords: {},
-      bestQuizPct: 0
-    };
+    return { roadmapDone: {}, masteredWords: {}, bestQuizPct: 0 };
   }
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("sigas_apicta_tutor_v1");
       if (!raw) return defaultState();
       return Object.assign(defaultState(), JSON.parse(raw));
     } catch (_) {
@@ -48,7 +54,7 @@
     updateStats();
   }
 
-  function escapeHtml(s) {
+  function esc(s) {
     return String(s)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
@@ -56,8 +62,8 @@
       .replace(/"/g, "&quot;");
   }
 
-  // ==================== SPEECH SYNTHESIS ====================
-  function pickEnglishVoice() {
+  // ==================== AUDIO ====================
+  function pickVoice() {
     if (!("speechSynthesis" in window)) return null;
     const voices = window.speechSynthesis.getVoices() || [];
     return (
@@ -70,24 +76,19 @@
 
   function stopSpeech() {
     playAllQueue = false;
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-    document.querySelectorAll(".step-card.speaking").forEach(el => el.classList.remove("speaking"));
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    document.querySelectorAll(".speaking").forEach(el => el.classList.remove("speaking"));
   }
 
   function speakText(text, onEnd) {
-    if (!("speechSynthesis" in window)) {
-      alert("Browser tidak mendukung audio Web Speech API.");
-      return;
-    }
+    if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const clean = text.replace(/\(.*?\)/g, "").trim();
     const u = new SpeechSynthesisUtterance(clean);
     u.lang = "en-US";
     u.rate = speechRate;
-    const voice = pickEnglishVoice();
-    if (voice) u.voice = voice;
+    const v = pickVoice();
+    if (v) u.voice = v;
     if (typeof onEnd === "function") {
       u.onend = onEnd;
       u.onerror = onEnd;
@@ -96,21 +97,17 @@
   }
 
   if ("speechSynthesis" in window) {
-    window.speechSynthesis.onvoiceschanged = () => pickEnglishVoice();
+    window.speechSynthesis.onvoiceschanged = () => pickVoice();
   }
 
-  // ==================== TABS & SPEED ====================
+  // ==================== NAVIGATION & SPEED ====================
   function switchTab(tabName) {
-    document.querySelectorAll(".tab-btn").forEach(b => {
-      b.classList.toggle("active", b.dataset.tab === tabName);
-    });
-    document.querySelectorAll(".tab-panel").forEach(p => {
-      p.classList.toggle("active", p.id === `tab-${tabName}`);
-    });
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabName}`));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  document.querySelectorAll(".tab-btn").forEach(btn => {
+  document.querySelectorAll(".nav-item").forEach(btn => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
@@ -118,67 +115,76 @@
     btn.addEventListener("click", () => switchTab(btn.dataset.jump));
   });
 
-  document.querySelectorAll(".speed-btn").forEach(btn => {
+  document.querySelectorAll("[data-rate]").forEach(btn => {
     btn.addEventListener("click", () => {
       speechRate = parseFloat(btn.dataset.rate) || 0.78;
-      document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+      document.querySelectorAll("[data-rate]").forEach(b => {
+        b.classList.toggle("active", parseFloat(b.dataset.rate) === speechRate);
+      });
     });
   });
 
   // ==================== STATS & ROADMAP ====================
   function updateStats() {
-    const totalTasks = DATA.roadmap.reduce((acc, d) => acc + d.tasks.length, 0);
+    const totalTasks = DATA.roadmap.reduce((a, d) => a + d.tasks.length, 0);
     const doneTasks = Object.values(state.roadmapDone).filter(Boolean).length;
-    const masteredCount = Object.values(state.masteredWords).filter(Boolean).length;
+    const mastered = Object.values(state.masteredWords).filter(Boolean).length;
 
     document.getElementById("stat-roadmap-done").textContent = `${doneTasks}/${totalTasks}`;
-    document.getElementById("stat-dict-mastered").textContent = `${masteredCount}/${DATA.dictionary.length}`;
+    document.getElementById("stat-dict-mastered").textContent = `${mastered}/${DATA.dictionary.length}`;
     document.getElementById("stat-quiz-score").textContent = `${state.bestQuizPct}%`;
 
     const pct = Math.round(
-      ((doneTasks / totalTasks) * 50) +
-      (Math.min(masteredCount, 30) / 30) * 25 +
+      (doneTasks / totalTasks) * 50 +
+      (Math.min(mastered, 30) / 30) * 25 +
       (state.bestQuizPct / 100) * 25
     );
-    document.getElementById("global-progress-text").textContent = `Siap APICTA: ${pct}%`;
+    document.getElementById("global-progress-text").textContent = `${pct}%`;
+    document.getElementById("global-progress-bar").style.width = `${pct}%`;
+    document.getElementById("mobile-progress-text").textContent = `${pct}%`;
   }
 
   function renderRoadmap() {
-    const grid = document.getElementById("roadmap-grid");
-    grid.innerHTML = DATA.roadmap.map(day => {
-      const tasksHtml = day.tasks.map(t => {
-        const checked = !!state.roadmapDone[t.id];
-        return `
-          <label class="task-item ${checked ? "done" : ""}">
-            <input type="checkbox" data-task-id="${t.id}" ${checked ? "checked" : ""}>
-            <div>
-              <span class="task-text">${escapeHtml(t.text)}</span>
-              <span class="task-meta">${escapeHtml(t.meta)}</span>
-            </div>
-          </label>
-        `;
-      }).join("");
-      return `
-        <article class="day-card">
-          <div class="day-header">
-            <span class="day-badge">${escapeHtml(day.day)} · ${escapeHtml(day.date)}</span>
-            <h4>${escapeHtml(day.title)}</h4>
-            <p>${escapeHtml(day.subtitle)}</p>
-          </div>
-          <div class="day-tasks">${tasksHtml}</div>
-        </article>
-      `;
-    }).join("");
-
-    grid.querySelectorAll("input[data-task-id]").forEach(cb => {
+    const day = DATA.roadmap[activeDay];
+    const stage = document.getElementById("roadmap-stage");
+    stage.innerHTML = `
+      <div class="day-head-inner">
+        <p class="kicker">${esc(day.day)} · ${esc(day.date)}</p>
+        <h2>${esc(day.title)}</h2>
+        <p>${esc(day.subtitle)}</p>
+      </div>
+      <div class="task-list">
+        ${day.tasks.map(t => {
+          const checked = !!state.roadmapDone[t.id];
+          return `
+            <label class="task-row ${checked ? "done" : ""}">
+              <input type="checkbox" data-tid="${t.id}" ${checked ? "checked" : ""}>
+              <div>
+                <span class="task-title">${esc(t.text)}</span>
+                <span class="task-sub">${esc(t.meta)}</span>
+              </div>
+            </label>
+          `;
+        }).join("")}
+      </div>
+    `;
+    stage.querySelectorAll("input[data-tid]").forEach(cb => {
       cb.addEventListener("change", () => {
-        state.roadmapDone[cb.dataset.taskId] = cb.checked;
-        cb.closest(".task-item").classList.toggle("done", cb.checked);
+        state.roadmapDone[cb.dataset.tid] = cb.checked;
+        cb.closest(".task-row").classList.toggle("done", cb.checked);
         saveState();
       });
     });
   }
+
+  document.querySelectorAll("#day-switcher .seg-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeDay = Number(btn.dataset.day);
+      document.querySelectorAll("#day-switcher .seg-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderRoadmap();
+    });
+  });
 
   document.getElementById("btn-reset-progress").addEventListener("click", () => {
     if (!confirm("Reset semua checklist, kata hafal, dan skor kuis?")) return;
@@ -190,28 +196,39 @@
     renderDictionary();
   });
 
-  // ==================== PANCAVIP & GOLDEN RULES & DISSECTOR ====================
+  // ==================== PANCAVIP & RULES & DISSECTOR ====================
+  document.querySelectorAll("#grammar-switcher .seg-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#grammar-switcher .seg-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const target = btn.dataset.sub;
+      ["pos", "rules", "dissect"].forEach(k => {
+        document.getElementById(`sub-${k}`).classList.toggle("active", k === target);
+      });
+    });
+  });
+
   function renderPancavip() {
     const grid = document.getElementById("pancavip-grid");
     grid.innerHTML = DATA.pancavip.map((item, i) => `
       <article class="pos-card">
-        <div class="pos-top">
-          <span class="pos-letter">${item.letter}</span>
-          <button type="button" class="speak-icon-btn" data-speak-pos="${i}">🔊 Dengar</button>
+        <div class="pos-head">
+          <div class="pos-id">
+            <span class="pos-letter">${item.letter}</span>
+            <div>
+              <div class="pos-name">${esc(item.name)}</div>
+              <div class="pos-indo">${esc(item.indo)}</div>
+            </div>
+          </div>
+          <button type="button" class="icon-pill-btn" data-speak-pos="${i}">${SPEAKER_SVG} Dengar</button>
         </div>
-        <div>
-          <div class="pos-name">${escapeHtml(item.name)}</div>
-          <div class="pos-indo">${escapeHtml(item.indo)}</div>
-        </div>
-        <p class="pos-desc">${escapeHtml(item.desc)}</p>
-        <div class="pos-examples">${escapeHtml(item.examples)}</div>
+        <p class="muted-line">${esc(item.desc)}</p>
+        <div class="pos-ex">${esc(item.examples)}</div>
       </article>
     `).join("");
 
     grid.querySelectorAll("[data-speak-pos]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        speakText(DATA.pancavip[Number(btn.dataset.speakPos)].speak);
-      });
+      btn.addEventListener("click", () => speakText(DATA.pancavip[Number(btn.dataset.speakPos)].speak));
     });
   }
 
@@ -219,18 +236,16 @@
     const list = document.getElementById("rules-list");
     list.innerHTML = DATA.rules.map(r => `
       <article class="rule-card">
-        <div class="rule-head">
-          <span class="rule-num">${escapeHtml(r.num)}</span>
-          <h4>${escapeHtml(r.title)}</h4>
-        </div>
-        <div class="rule-formula">${escapeHtml(r.formula)}</div>
-        <p class="rule-explain">${escapeHtml(r.explain)}</p>
-        <div class="rule-compare">
+        <p class="kicker">${esc(r.num)}</p>
+        <h3 class="rule-title">${esc(r.title)}</h3>
+        <div class="rule-formula">${esc(r.formula)}</div>
+        <p class="muted-line">${esc(r.explain)}</p>
+        <div class="rule-grid">
           ${r.comparisons.map(c => `
-            <div class="cmp-item">
-              <div class="cmp-wrong">✗ ${escapeHtml(c.wrong)}</div>
-              <div class="cmp-right">✓ ${escapeHtml(c.right)}</div>
-              <div class="cmp-note">${escapeHtml(c.note)}</div>
+            <div class="cmp-box">
+              <div class="cmp-bad">${esc(c.wrong)}</div>
+              <div class="cmp-ok">${esc(c.right)}</div>
+              <div class="cmp-why">${esc(c.note)}</div>
             </div>
           `).join("")}
         </div>
@@ -241,12 +256,10 @@
   function renderDissector() {
     const sel = document.getElementById("dissector-selector");
     sel.innerHTML = DATA.dissectSentences.map((s, idx) => `
-      <button type="button" class="dissect-pick ${idx === activeDissectIdx ? "active" : ""}" data-didx="${idx}">
-        ${escapeHtml(s.label)}
-      </button>
+      <button type="button" class="filter-pill ${idx === activeDissectIdx ? "active" : ""}" data-didx="${idx}">${esc(s.label)}</button>
     `).join("");
 
-    sel.querySelectorAll(".dissect-pick").forEach(btn => {
+    sel.querySelectorAll(".filter-pill").forEach(btn => {
       btn.addEventListener("click", () => {
         activeDissectIdx = Number(btn.dataset.didx);
         renderDissector();
@@ -254,27 +267,26 @@
     });
 
     const cur = DATA.dissectSentences[activeDissectIdx];
-    const tokensEl = document.getElementById("dissector-tokens");
-    tokensEl.innerHTML = cur.tokens.map((t, ti) => `
-      <button type="button" class="token-btn" data-tidx="${ti}">
-        <span class="token-word">${escapeHtml(t.w)}</span>
-        <span class="pos-tag tag-${t.pos}">${escapeHtml(t.pos)}</span>
+    const tokWrap = document.getElementById("dissector-tokens");
+    tokWrap.innerHTML = cur.tokens.map((t, ti) => `
+      <button type="button" class="token-chip" data-tidx="${ti}">
+        <span class="token-w">${esc(t.w)}</span>
+        <span class="pos-tag tag-${t.pos}">${esc(t.pos)}</span>
       </button>
     `).join("");
 
     document.getElementById("dissector-meaning").textContent = `Arti: "${cur.meaning}"`;
-    const detailEl = document.getElementById("dissector-detail");
-    detailEl.innerHTML = "Klik salah satu kata di atas untuk melihat bedah PANCAVIP dan alasan susunannya.";
+    const detail = document.getElementById("dissector-detail");
+    detail.innerHTML = "Klik kata mana saja di atas untuk melihat jenis PANCAVIP dan alasan urutannya.";
 
-    tokensEl.querySelectorAll(".token-btn").forEach(btn => {
+    tokWrap.querySelectorAll(".token-chip").forEach(btn => {
       btn.addEventListener("click", () => {
-        tokensEl.querySelectorAll(".token-btn").forEach(b => b.classList.remove("active"));
+        tokWrap.querySelectorAll(".token-chip").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         const tk = cur.tokens[Number(btn.dataset.tidx)];
-        detailEl.innerHTML = `
-          <strong>"${escapeHtml(tk.w)}"</strong> · <span class="pos-tag tag-${tk.pos}">${escapeHtml(tk.pos)}</span>
-          · Arti: <strong>${escapeHtml(tk.id)}</strong><br>
-          <span>Kenapa di sini? ${escapeHtml(tk.why)}</span>
+        detail.innerHTML = `
+          <strong>"${esc(tk.w)}"</strong> · <span class="pos-tag tag-${tk.pos}">${esc(tk.pos)}</span> · Arti: <strong>${esc(tk.id)}</strong><br>
+          <span>${esc(tk.why)}</span>
         `;
         speakText(tk.w);
       });
@@ -285,59 +297,96 @@
     speakText(DATA.dissectSentences[activeDissectIdx].full);
   });
 
-  // ==================== SLIDE 11 TUTOR & STOPWATCH ====================
+  // ==================== SLIDE 11 ====================
+  function buildSlideStepBody(s, idx) {
+    if (slideMode === "full") {
+      return `
+        <div class="big-sentence">"${esc(s.en)}"</div>
+        <div class="pron-line">Cara baca: ${esc(s.pron)}</div>
+        <p class="muted-line">${esc(s.id)}</p>
+        <div class="why-note">Pola PANCAVIP: ${esc(s.why)}</div>
+      `;
+    }
+    if (slideMode === "cue") {
+      return `
+        <div class="cue-list">${s.cues.map(c => `<span class="cue-word">${esc(c)}</span>`).join("")}</div>
+        <p class="muted-line">${esc(s.id)}</p>
+        <div class="why-note hidden" data-peek="${idx}">"${esc(s.en)}"</div>
+        <button type="button" class="link-btn" style="margin-top:10px;" data-peek-btn="${idx}">Intip teks penuh</button>
+      `;
+    }
+    return `
+      <p class="muted-line">Ucapkan kalimat untuk <strong>${esc(s.part)}</strong> sambil melakukan gerakan di atas tanpa membaca teks.</p>
+      <div class="why-note hidden" data-peek="${idx}">
+        <strong>"${esc(s.en)}"</strong><br>
+        <span>Cara baca: ${esc(s.pron)}</span>
+      </div>
+      <button type="button" class="btn btn-light btn-xs" style="margin-top:12px;" data-peek-btn="${idx}">Buka / Tutup Kunci</button>
+    `;
+  }
+
   function renderSlide11() {
     const wrap = document.getElementById("slide11-steps");
-    wrap.innerHTML = DATA.slide11.map((s, idx) => {
-      let bodyHtml = "";
-      if (slideMode === "full") {
-        bodyHtml = `
-          <div class="step-en">"${escapeHtml(s.en)}"</div>
-          <div class="step-pron">Cara baca: ${escapeHtml(s.pron)}</div>
-          <div class="step-id">Arti: ${escapeHtml(s.id)}</div>
-          <div class="step-why">Pola PANCAVIP: ${escapeHtml(s.why)}</div>
-        `;
-      } else if (slideMode === "cue") {
-        bodyHtml = `
-          <div class="step-cues">
-            ${s.cues.map(c => `<span class="cue-chip">${escapeHtml(c)}</span>`).join("")}
-          </div>
-          <div class="step-id">Arti: ${escapeHtml(s.id)}</div>
-          <div class="step-why hidden" data-peek="${idx}">"${escapeHtml(s.en)}"</div>
-          <button type="button" class="btn btn-ghost btn-sm" data-peek-btn="${idx}">Intip kalimat penuh</button>
-        `;
-      } else {
-        bodyHtml = `
-          <p class="sub">Ucapkan kalimat untuk <strong>${escapeHtml(s.part)}</strong> sambil melakukan gerakan di atas tanpa melihat teks!</p>
-          <div class="step-why hidden" data-peek="${idx}">
-            <strong>"${escapeHtml(s.en)}"</strong><br>
-            <span>Cara baca: ${escapeHtml(s.pron)}</span>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px;" data-peek-btn="${idx}">Buka / Tutup Kunci Teks</button>
-        `;
-      }
-
-      return `
-        <article class="step-card" id="slide-step-${idx}">
-          <div class="step-top">
-            <div class="step-badge-group">
-              <span class="step-num">Langkah ${s.step} · ${escapeHtml(s.part)}</span>
-              <span class="step-gesture">👉 ${escapeHtml(s.gesture)}</span>
+    if (slideFocusView) {
+      const s = DATA.slide11[activeSlideStep];
+      wrap.innerHTML = `
+        <article class="focus-card" id="slide-step-${activeSlideStep}">
+          <div class="step-meta-line">
+            <div>
+              <span class="step-tag">Langkah ${s.step} dari ${DATA.slide11.length} · ${esc(s.part)}</span>
             </div>
-            <button type="button" class="speak-icon-btn" data-speak-step="${idx}">🔊 Dengarkan</button>
+            <div class="btn-group">
+              <span class="gesture-tag">${esc(s.gesture)}</span>
+              <button type="button" class="icon-pill-btn" data-speak-step="${activeSlideStep}">${SPEAKER_SVG} Dengar</button>
+            </div>
           </div>
-          ${bodyHtml}
+          ${buildSlideStepBody(s, activeSlideStep)}
+          <div class="focus-nav">
+            <button type="button" class="btn btn-light btn-sm" id="btn-step-prev" ${activeSlideStep === 0 ? "disabled" : ""}>Sebelumnya</button>
+            <div class="step-dots">
+              ${DATA.slide11.map((_, i) => `<button type="button" class="dot-btn ${i === activeSlideStep ? "active" : ""}" data-dot="${i}" aria-label="Langkah ${i + 1}"></button>`).join("")}
+            </div>
+            <button type="button" class="btn btn-dark btn-sm" id="btn-step-next" ${activeSlideStep === DATA.slide11.length - 1 ? "disabled" : ""}>Berikutnya</button>
+          </div>
         </article>
       `;
-    }).join("");
+
+      document.getElementById("btn-step-prev").addEventListener("click", () => {
+        if (activeSlideStep > 0) { activeSlideStep -= 1; renderSlide11(); }
+      });
+      document.getElementById("btn-step-next").addEventListener("click", () => {
+        if (activeSlideStep < DATA.slide11.length - 1) { activeSlideStep += 1; renderSlide11(); }
+      });
+      wrap.querySelectorAll("[data-dot]").forEach(dot => {
+        dot.addEventListener("click", () => {
+          activeSlideStep = Number(dot.dataset.dot);
+          renderSlide11();
+        });
+      });
+    } else {
+      wrap.innerHTML = DATA.slide11.map((s, idx) => `
+        <article class="step-row" id="slide-step-${idx}">
+          <div class="step-meta-line">
+            <span class="step-tag">${s.step}. ${esc(s.part)}</span>
+            <div class="btn-group">
+              <span class="gesture-tag">${esc(s.gesture)}</span>
+              <button type="button" class="icon-pill-btn" data-speak-step="${idx}">${SPEAKER_SVG} Dengar</button>
+            </div>
+          </div>
+          ${buildSlideStepBody(s, idx)}
+        </article>
+      `).join("");
+    }
 
     wrap.querySelectorAll("[data-speak-step]").forEach(btn => {
       btn.addEventListener("click", () => {
         stopSpeech();
         const i = Number(btn.dataset.speakStep);
         const card = document.getElementById(`slide-step-${i}`);
-        card.classList.add("speaking");
-        speakText(DATA.slide11[i].en, () => card.classList.remove("speaking"));
+        if (card) card.classList.add("speaking");
+        speakText(DATA.slide11[i].en, () => {
+          if (card) card.classList.remove("speaking");
+        });
       });
     });
 
@@ -349,13 +398,20 @@
     });
   }
 
-  document.querySelectorAll("#slide-mode-pills .mode-pill").forEach(pill => {
-    pill.addEventListener("click", () => {
-      slideMode = pill.dataset.mode;
-      document.querySelectorAll("#slide-mode-pills .mode-pill").forEach(p => p.classList.remove("active"));
-      pill.classList.add("active");
+  document.querySelectorAll("#slide-mode-pills .seg-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      slideMode = btn.dataset.mode;
+      document.querySelectorAll("#slide-mode-pills .seg-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
       renderSlide11();
     });
+  });
+
+  const btnViewToggle = document.getElementById("btn-slide-view-toggle");
+  btnViewToggle.addEventListener("click", () => {
+    slideFocusView = !slideFocusView;
+    btnViewToggle.textContent = slideFocusView ? "Mode: Fokus 1 Kartu" : "Mode: Lihat Semua";
+    renderSlide11();
   });
 
   document.getElementById("btn-play-all-slide").addEventListener("click", () => {
@@ -367,16 +423,17 @@
         stopSpeech();
         return;
       }
-      document.querySelectorAll(".step-card.speaking").forEach(el => el.classList.remove("speaking"));
-      const card = document.getElementById(`slide-step-${i}`);
-      if (card) {
-        card.classList.add("speaking");
-        card.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (slideFocusView) {
+        activeSlideStep = i;
+        renderSlide11();
       }
-      const curText = DATA.slide11[i].en;
+      document.querySelectorAll(".speaking").forEach(el => el.classList.remove("speaking"));
+      const card = document.getElementById(`slide-step-${i}`);
+      if (card) card.classList.add("speaking");
+      const text = DATA.slide11[i].en;
       i += 1;
-      speakText(curText, () => {
-        if (playAllQueue) setTimeout(nextLine, 550);
+      speakText(text, () => {
+        if (playAllQueue) setTimeout(nextLine, 500);
       });
     }
     nextLine();
@@ -391,18 +448,17 @@
 
   function renderTimer() {
     const sec = timerElapsed / 1000;
-    timerDisplay.textContent = `${sec.toFixed(1).padStart(4, "0")} dtk`;
-    timerStatus.className = "timer-status";
-    if (sec === 0) {
-      timerStatus.textContent = "Target: 25–35 dtk";
-    } else if (sec >= 25 && sec <= 38) {
-      timerStatus.textContent = "Pas banget! Tempo ideal APICTA.";
+    timerDisplay.textContent = `${sec.toFixed(1).padStart(4, "0")}s`;
+    timerStatus.className = "timer-hint";
+    if (sec === 0) timerStatus.textContent = "Target 25–35 dtk";
+    else if (sec >= 25 && sec <= 38) {
+      timerStatus.textContent = "Tempo pas APICTA";
       timerStatus.classList.add("good");
     } else if (sec > 38) {
-      timerStatus.textContent = "Agak panjang (>38 dtk), coba ringkas sedikit.";
+      timerStatus.textContent = "Agak panjang (>38s)";
       timerStatus.classList.add("warn");
     } else {
-      timerStatus.textContent = "Berjalan... santai & jelas.";
+      timerStatus.textContent = "Berjalan...";
     }
   }
 
@@ -417,11 +473,11 @@
     if (timerRunning) {
       timerRunning = false;
       cancelAnimationFrame(timerRaf);
-      btnTimerToggle.textContent = "Lanjut Timer";
+      btnTimerToggle.textContent = "Lanjut";
     } else {
       timerRunning = true;
       timerStart = performance.now() - timerElapsed;
-      btnTimerToggle.textContent = "Stop Timer";
+      btnTimerToggle.textContent = "Stop";
       tickTimer();
     }
   });
@@ -430,24 +486,31 @@
     timerRunning = false;
     cancelAnimationFrame(timerRaf);
     timerElapsed = 0;
-    btnTimerToggle.textContent = "Mulai Timer";
+    btnTimerToggle.textContent = "Mulai";
     renderTimer();
   });
 
   // ==================== DICTIONARY ====================
   const dictSearch = document.getElementById("dict-search");
-  const dictCat = document.getElementById("dict-cat-filter");
   const dictPos = document.getElementById("dict-pos-filter");
   const dictUnmastered = document.getElementById("dict-unmastered-only");
 
+  document.querySelectorAll("#dict-cat-pills .filter-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      activeDictCat = pill.dataset.cat;
+      document.querySelectorAll("#dict-cat-pills .filter-pill").forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      renderDictionary();
+    });
+  });
+
   function renderDictionary() {
     const q = (dictSearch.value || "").trim().toLowerCase();
-    const cat = dictCat.value;
     const pos = dictPos.value;
     const onlyUn = dictUnmastered.checked;
 
     const filtered = DATA.dictionary.filter(item => {
-      if (cat !== "all" && item.cat !== cat) return false;
+      if (activeDictCat !== "all" && item.cat !== activeDictCat) return false;
       if (pos !== "all" && item.pos !== pos) return false;
       if (onlyUn && state.masteredWords[item.w]) return false;
       if (q) {
@@ -457,65 +520,59 @@
       return true;
     });
 
-    document.getElementById("dict-counter").textContent = `Menampilkan ${filtered.length} dari ${DATA.dictionary.length} kata`;
-    const grid = document.getElementById("dict-grid");
+    document.getElementById("dict-counter").textContent = `${filtered.length} / ${DATA.dictionary.length} kata`;
+    const list = document.getElementById("dict-list");
     if (!filtered.length) {
-      grid.innerHTML = `<p class="sub">Tidak ada kata yang cocok dengan filter pencarian.</p>`;
+      list.innerHTML = `<p class="muted-line" style="padding:18px 0;">Tidak ada kosakata yang cocok.</p>`;
       return;
     }
 
-    grid.innerHTML = filtered.map((item, idx) => {
-      const isMastered = !!state.masteredWords[item.w];
+    list.innerHTML = filtered.map(item => {
+      const done = !!state.masteredWords[item.w];
       return `
-        <article class="dict-card ${isMastered ? "mastered" : ""}">
-          <div class="dict-card-top">
-            <div>
-              <div class="dict-word">${escapeHtml(item.w)}</div>
-              <div class="dict-pron">/${escapeHtml(item.pron)}/</div>
+        <div class="dict-row">
+          <div class="dict-main">
+            <div class="dict-top-line">
+              <span class="dict-w">${esc(item.w)}</span>
+              <span class="dict-p">/${esc(item.pron)}/</span>
+              <span class="pos-tag tag-${item.pos}">${esc(item.pos)}</span>
             </div>
-            <button type="button" class="speak-icon-btn" data-dict-speak="${escapeHtml(item.w)}">🔊</button>
+            <div class="dict-meaning">${esc(item.id)}</div>
+            <div class="dict-ex">"${esc(item.ex)}"</div>
           </div>
-          <div class="dict-indo">${escapeHtml(item.id)}</div>
-          <div class="dict-ex">"${escapeHtml(item.ex)}"</div>
-          <div class="dict-foot">
-            <div>
-              <span class="pos-tag tag-${item.pos}">${escapeHtml(item.pos)}</span>
-              <span class="cat-chip"> · ${escapeHtml(item.cat)}</span>
-            </div>
-            <button type="button" class="master-btn ${isMastered ? "active" : ""}" data-master-word="${escapeHtml(item.w)}">
-              ${isMastered ? "✓ Hafal" : "Tandai Hafal"}
-            </button>
+          <div class="dict-actions">
+            <button type="button" class="icon-pill-btn" data-dict-speak="${esc(item.w)}" aria-label="Dengarkan">${SPEAKER_SVG}</button>
+            <button type="button" class="check-pill ${done ? "done" : ""}" data-master="${esc(item.w)}">${done ? "Hafal" : "Tandai"}</button>
           </div>
-        </article>
+        </div>
       `;
     }).join("");
 
-    grid.querySelectorAll("[data-dict-speak]").forEach(btn => {
+    list.querySelectorAll("[data-dict-speak]").forEach(btn => {
       btn.addEventListener("click", () => speakText(btn.dataset.dictSpeak));
     });
-
-    grid.querySelectorAll("[data-master-word]").forEach(btn => {
+    list.querySelectorAll("[data-master]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const key = btn.dataset.masterWord;
-        state.masteredWords[key] = !state.masteredWords[key];
+        const k = btn.dataset.master;
+        state.masteredWords[k] = !state.masteredWords[k];
         saveState();
         renderDictionary();
       });
     });
   }
 
-  [dictSearch, dictCat, dictPos, dictUnmastered].forEach(el => {
+  [dictSearch, dictPos, dictUnmastered].forEach(el => {
     el.addEventListener("input", renderDictionary);
     el.addEventListener("change", renderDictionary);
   });
 
-  // ==================== PRACTICE: QUIZ ====================
-  document.querySelectorAll("[data-practice]").forEach(btn => {
+  // ==================== PRACTICE ====================
+  document.querySelectorAll("#practice-switcher .seg-tab").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-practice]").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#practice-switcher .seg-tab").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      document.querySelectorAll(".practice-pane").forEach(p => {
-        p.classList.toggle("active", p.id === `practice-${btn.dataset.practice}`);
+      ["quiz", "builder"].forEach(k => {
+        document.getElementById(`practice-${k}`).classList.toggle("active", k === btn.dataset.practice);
       });
     });
   });
@@ -526,19 +583,17 @@
     document.getElementById("quiz-progress").textContent = `Soal ${quizIdx + 1} / ${DATA.quizzes.length}`;
     document.getElementById("quiz-score-badge").textContent = `Benar: ${quizScore}`;
     document.getElementById("quiz-question").textContent = item.q;
-    document.getElementById("quiz-hint").textContent = `Petunjuk: ${item.hint}`;
+    document.getElementById("quiz-hint").textContent = item.hint;
 
     const fb = document.getElementById("quiz-feedback");
-    fb.className = "quiz-feedback hidden";
-    fb.textContent = "";
-
+    fb.className = "feedback-box hidden";
     const btnNext = document.getElementById("btn-quiz-next");
     btnNext.classList.add("hidden");
-    btnNext.textContent = quizIdx === DATA.quizzes.length - 1 ? "Lihat Skor Akhir" : "Soal Berikutnya →";
+    btnNext.textContent = quizIdx === DATA.quizzes.length - 1 ? "Lihat Skor" : "Soal Berikutnya";
 
     const opts = document.getElementById("quiz-options");
     opts.innerHTML = item.options.map((opt, oi) => `
-      <button type="button" class="opt-btn" data-oi="${oi}">${escapeHtml(opt)}</button>
+      <button type="button" class="opt-btn" data-oi="${oi}">${esc(opt)}</button>
     `).join("");
 
     opts.querySelectorAll(".opt-btn").forEach(btn => {
@@ -548,15 +603,13 @@
         const chosen = Number(btn.dataset.oi);
         const ok = chosen === item.correct;
         if (ok) quizScore += 1;
-
-        opts.querySelectorAll(".opt-btn").forEach((b, idx) => {
+        opts.querySelectorAll(".opt-btn").forEach((b, i) => {
           b.disabled = true;
-          if (idx === item.correct) b.classList.add("correct");
-          else if (idx === chosen && !ok) b.classList.add("wrong");
+          if (i === item.correct) b.classList.add("correct");
+          else if (i === chosen && !ok) b.classList.add("wrong");
         });
-
-        fb.className = `quiz-feedback ${ok ? "ok" : "bad"}`;
-        fb.innerHTML = `<strong>${ok ? "Benar!" : "Belum tepat."}</strong> ${escapeHtml(item.explain)}`;
+        fb.className = `feedback-box ${ok ? "ok" : "bad"}`;
+        fb.innerHTML = `<strong>${ok ? "Benar." : "Belum tepat."}</strong> ${esc(item.explain)}`;
         document.getElementById("quiz-score-badge").textContent = `Benar: ${quizScore}`;
         btnNext.classList.remove("hidden");
         speakText(item.options[item.correct]);
@@ -575,8 +628,8 @@
         saveState();
       }
       const fb = document.getElementById("quiz-feedback");
-      fb.className = "quiz-feedback ok";
-      fb.innerHTML = `<strong>Kuis Selesai!</strong> Skor kamu: <strong>${quizScore}/${DATA.quizzes.length} (${pct}%)</strong>. ${pct >= 80 ? "Mantap, kamu sudah paham 5 Aturan Emas PANCAVIP!" : "Coba ulangi sekali lagi agar tembus ≥ 80%!"}`;
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `<strong>Kuis selesai.</strong> Skor kamu: <strong>${quizScore}/${DATA.quizzes.length} (${pct}%)</strong>.`;
       document.getElementById("btn-quiz-next").classList.add("hidden");
     }
   });
@@ -587,7 +640,6 @@
     renderQuiz();
   });
 
-  // ==================== PRACTICE: WORD BUILDER ====================
   function renderBuilder() {
     const item = DATA.builders[builderIdx];
     document.getElementById("builder-progress").textContent = `Latihan ${builderIdx + 1} / ${DATA.builders.length}`;
@@ -596,30 +648,29 @@
 
     const ansZone = document.getElementById("builder-answer-zone");
     if (!builderChosen.length) {
-      ansZone.innerHTML = `<span class="placeholder-txt">Klik potongan kata di bawah untuk menyusun kalimat...</span>`;
+      ansZone.innerHTML = `<span class="muted-line">Klik potongan kata di bawah untuk menyusun kalimat...</span>`;
     } else {
-      ansZone.innerHTML = builderChosen.map((bankPos, idx) => `
-        <button type="button" class="word-chip" data-remove-pos="${idx}">${escapeHtml(item.shuffled[bankPos])}</button>
+      ansZone.innerHTML = builderChosen.map((bp, i) => `
+        <button type="button" class="word-chip" data-rem="${i}">${esc(item.shuffled[bp])}</button>
       `).join("");
-      ansZone.querySelectorAll("[data-remove-pos]").forEach(btn => {
+      ansZone.querySelectorAll("[data-rem]").forEach(btn => {
         btn.addEventListener("click", () => {
-          builderChosen.splice(Number(btn.dataset.removePos), 1);
+          builderChosen.splice(Number(btn.dataset.rem), 1);
           renderBuilder();
         });
       });
     }
 
-    const bankZone = document.getElementById("builder-bank");
-    bankZone.innerHTML = item.shuffled.map((word, idx) => {
-      const used = builderChosen.includes(idx);
-      return `<button type="button" class="word-chip ${used ? "used" : ""}" data-bank-pos="${idx}">${escapeHtml(word)}</button>`;
-    }).join("");
+    const bank = document.getElementById("builder-bank");
+    bank.innerHTML = item.shuffled.map((w, i) => `
+      <button type="button" class="word-chip ${builderChosen.includes(i) ? "used" : ""}" data-add="${i}">${esc(w)}</button>
+    `).join("");
 
-    bankZone.querySelectorAll("[data-bank-pos]").forEach(btn => {
+    bank.querySelectorAll("[data-add]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const pos = Number(btn.dataset.bankPos);
-        if (!builderChosen.includes(pos)) {
-          builderChosen.push(pos);
+        const idx = Number(btn.dataset.add);
+        if (!builderChosen.includes(idx)) {
+          builderChosen.push(idx);
           renderBuilder();
         }
       });
@@ -628,109 +679,104 @@
 
   document.getElementById("btn-builder-clear").addEventListener("click", () => {
     builderChosen = [];
-    const fb = document.getElementById("builder-feedback");
-    fb.className = "quiz-feedback hidden";
+    document.getElementById("builder-feedback").className = "feedback-box hidden";
     renderBuilder();
   });
 
   document.getElementById("btn-builder-check").addEventListener("click", () => {
     const item = DATA.builders[builderIdx];
-    const userWords = builderChosen.map(i => item.shuffled[i]).join(" ");
-    const correctStr = item.answer.join(" ");
+    const userStr = builderChosen.map(i => item.shuffled[i]).join(" ");
+    const rightStr = item.answer.join(" ");
     const fb = document.getElementById("builder-feedback");
-    if (userWords === correctStr) {
-      fb.className = "quiz-feedback ok";
-      fb.innerHTML = `<strong>Sempurna!</strong> "${escapeHtml(correctStr)}" — susunan PANCAVIP-nya 100% tepat!`;
-      speakText(correctStr);
+    if (userStr === rightStr) {
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `<strong>Tepat!</strong> "${esc(rightStr)}"`;
+      speakText(rightStr);
     } else {
-      fb.className = "quiz-feedback bad";
-      fb.innerHTML = `<strong>Masih ada yang terbalik.</strong><br>Susunan benar: <strong>"${escapeHtml(correctStr)}"</strong>`;
+      fb.className = "feedback-box bad";
+      fb.innerHTML = `<strong>Belum tepat.</strong> Urutan benar: <strong>"${esc(rightStr)}"</strong>`;
     }
   });
 
   document.getElementById("btn-builder-next").addEventListener("click", () => {
     builderIdx = (builderIdx + 1) % DATA.builders.length;
     builderChosen = [];
-    document.getElementById("builder-feedback").className = "quiz-feedback hidden";
+    document.getElementById("builder-feedback").className = "feedback-box hidden";
     renderBuilder();
   });
 
-  // ==================== Q&A SIMULATOR ====================
-  let qnaAllOpen = false;
-
+  // ==================== Q&A ACCORDION & RANDOM JUDGE ====================
   function renderQna() {
-    const grid = document.getElementById("qna-grid");
-    grid.innerHTML = DATA.qna.map(item => `
-      <article class="qna-card" id="qna-card-${item.id}">
-        <div class="qna-q-head">
-          <div>
-            <span class="qna-pattern">#${item.id} · ${escapeHtml(item.pattern)}</span>
-            <div class="qna-q-en">${escapeHtml(item.qEn)}</div>
-            <div class="qna-q-id">${escapeHtml(item.qId)}</div>
+    const list = document.getElementById("qna-list");
+    list.innerHTML = DATA.qna.map(item => {
+      const isOpen = openQnaId === item.id;
+      return `
+        <div class="qna-row">
+          <button type="button" class="qna-trigger" data-qopen="${item.id}">
+            <div>
+              <p class="kicker" style="margin-bottom:2px;">#${item.id} · ${esc(item.pattern)}</p>
+              <div class="qna-q-title">${esc(item.qEn)}</div>
+              <div class="qna-q-sub">${esc(item.qId)}</div>
+            </div>
+            <span class="subtle-pill">${isOpen ? "Tutup" : "Buka"}</span>
+          </button>
+          <div class="qna-body ${isOpen ? "" : "hidden"}">
+            <div class="qna-ans-card">
+              <div class="qna-ans-en">"${esc(item.ansSimple)}"</div>
+              <div class="pron-line" style="margin:0;">Cara baca: ${esc(item.pron)}</div>
+              <p class="muted-line">${esc(item.ansId)}</p>
+              <div class="btn-group" style="margin-top:6px;">
+                <button type="button" class="icon-pill-btn" data-ask-q="${item.id}">${SPEAKER_SVG} Suara Juri</button>
+                <button type="button" class="icon-pill-btn" data-ask-a="${item.id}">${SPEAKER_SVG} Suara Jawaban</button>
+              </div>
+            </div>
           </div>
-          <button type="button" class="speak-icon-btn" data-qna-ask="${item.id}">🔊 Juri</button>
         </div>
-        <div>
-          <button type="button" class="btn btn-outline btn-sm" data-qna-toggle="${item.id}">Buka / Tutup Jawaban</button>
-        </div>
-        <div class="qna-answer-box ${qnaAllOpen ? "" : "hidden"}" id="qna-ans-${item.id}">
-          <div class="qna-ans-en">"${escapeHtml(item.ansSimple)}"</div>
-          <div class="qna-ans-pron">Cara baca: ${escapeHtml(item.pron)}</div>
-          <div class="qna-ans-id">Arti: ${escapeHtml(item.ansId)}</div>
-          <div>
-            <button type="button" class="speak-icon-btn" data-qna-speak-ans="${item.id}">🔊 Dengarkan Jawaban</button>
-          </div>
-        </div>
-      </article>
-    `).join("");
+      `;
+    }).join("");
 
-    grid.querySelectorAll("[data-qna-ask]").forEach(btn => {
+    list.querySelectorAll("[data-qopen]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const found = DATA.qna.find(x => x.id === Number(btn.dataset.qnaAsk));
-        if (found) speakText(found.qEn);
+        const id = Number(btn.dataset.qopen);
+        openQnaId = openQnaId === id ? null : id;
+        renderQna();
       });
     });
 
-    grid.querySelectorAll("[data-qna-toggle]").forEach(btn => {
+    list.querySelectorAll("[data-ask-q]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const box = document.getElementById(`qna-ans-${btn.dataset.qnaToggle}`);
-        if (box) box.classList.toggle("hidden");
+        const f = DATA.qna.find(x => x.id === Number(btn.dataset.askQ));
+        if (f) speakText(f.qEn);
       });
     });
 
-    grid.querySelectorAll("[data-qna-speak-ans]").forEach(btn => {
+    list.querySelectorAll("[data-ask-a]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const found = DATA.qna.find(x => x.id === Number(btn.dataset.qnaSpeakAns));
-        if (found) speakText(found.ansSimple);
+        const f = DATA.qna.find(x => x.id === Number(btn.dataset.askA));
+        if (f) speakText(f.ansSimple);
       });
     });
   }
 
-  document.getElementById("btn-toggle-all-qna").addEventListener("click", () => {
-    qnaAllOpen = !qnaAllOpen;
-    document.querySelectorAll(".qna-answer-box").forEach(b => {
-      b.classList.toggle("hidden", !qnaAllOpen);
-    });
-  });
-
   document.getElementById("btn-random-qna").addEventListener("click", () => {
-    const technicalQna = DATA.qna.slice(0, 10);
-    const picked = technicalQna[Math.floor(Math.random() * technicalQna.length)];
+    const pool = DATA.qna.slice(0, 11);
+    const picked = pool[Math.floor(Math.random() * pool.length)];
     const spot = document.getElementById("qna-spotlight");
     spot.classList.remove("hidden");
     spot.innerHTML = `
-      <span class="eyebrow">SIMULASI DADAKAN JURI APICTA</span>
-      <div class="qna-q-en" style="margin-bottom:4px;">"${escapeHtml(picked.qEn)}"</div>
-      <div class="qna-q-id" style="margin-bottom:10px;">(${escapeHtml(picked.qId)}) — Coba jawab dulu pakai suaramu selama 10–15 detik!</div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-        <button type="button" class="btn btn-primary btn-sm" id="spot-ask">🔊 Ulangi Suara Juri</button>
-        <button type="button" class="btn btn-outline btn-sm" id="spot-reveal">Lihat Kunci Jawaban</button>
+      <p class="kicker">Simulasi Dadakan · ${esc(picked.pattern)}</p>
+      <h3 class="prompt-title" style="margin-bottom:4px;">"${esc(picked.qEn)}"</h3>
+      <p class="muted-line" style="margin-bottom:12px;">${esc(picked.qId)} — Jawab dulu dengan suaramu 10–15 detik.</p>
+      <div class="btn-group" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-dark btn-sm" id="spot-ask">Ulangi Suara Juri</button>
+        <button type="button" class="btn btn-light btn-sm" id="spot-reveal">Lihat Kunci Jawaban</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="spot-close">Tutup</button>
       </div>
-      <div id="spot-ans" class="qna-answer-box hidden">
-        <div class="qna-ans-en">"${escapeHtml(picked.ansSimple)}"</div>
-        <div class="qna-ans-pron">Cara baca: ${escapeHtml(picked.pron)}</div>
-        <div class="qna-ans-id">Arti: ${escapeHtml(picked.ansId)}</div>
-        <div><button type="button" class="speak-icon-btn" id="spot-speak-ans">🔊 Dengarkan Jawaban</button></div>
+      <div id="spot-ans" class="qna-ans-card hidden">
+        <div class="qna-ans-en">"${esc(picked.ansSimple)}"</div>
+        <div class="pron-line" style="margin:0;">Cara baca: ${esc(picked.pron)}</div>
+        <p class="muted-line">${esc(picked.ansId)}</p>
+        <div><button type="button" class="icon-pill-btn" id="spot-speak-ans">${SPEAKER_SVG} Dengar Jawaban</button></div>
       </div>
     `;
     speakText(picked.qEn);
@@ -738,10 +784,11 @@
     document.getElementById("spot-reveal").addEventListener("click", () => {
       document.getElementById("spot-ans").classList.toggle("hidden");
     });
+    document.getElementById("spot-close").addEventListener("click", () => spot.classList.add("hidden"));
     document.getElementById("spot-speak-ans").addEventListener("click", () => speakText(picked.ansSimple));
   });
 
-  // ==================== INIT ====================
+  // INIT
   renderRoadmap();
   renderPancavip();
   renderRules();

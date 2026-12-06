@@ -343,6 +343,8 @@ window.SIGAS_DATA = {
     { w: "buzzer", pos: "Noun", cat: "Hardware", pron: "ba-zer", id: "sirine / bel alarm", ex: "The 12-volt buzzer sounds loudly." },
     { w: "alarm", pos: "Noun", cat: "Hardware", pron: "e-larm", id: "alarm peringatan", ex: "This buzzer is for the loud alarm." },
     { w: "backup battery", pos: "Noun", cat: "Hardware", pron: "bek-ap be-te-ri", id: "baterai cadangan", ex: "RTC has a backup battery." },
+    { w: "UPS system", pos: "Noun", cat: "Hardware", pron: "yu-pi-es sis-tem", id: "sistem catu daya cadangan (UPS)", ex: "In the future, we will add a UPS battery system." },
+    { w: "future development", pos: "Noun", cat: "Business", pron: "fyu-cer di-ve-lop-men", id: "pengembangan ke depan", ex: "For future development, we will add battery backup." },
     { w: "enclosure", pos: "Noun", cat: "Hardware", pron: "en-klou-jer", id: "boks / selungkup casing", ex: "We designed a heat-resistant enclosure." },
     { w: "heat barrier", pos: "Noun", cat: "Hardware", pron: "hit be-ri-er", id: "sekat penahan panas", ex: "A 3mm heat barrier protects the PCB." },
     { w: "rotary knob", pos: "Noun", cat: "Hardware", pron: "ro-te-ri nob", id: "kenop putar (timer)", ex: "Turn the rotary knob to set the timer." },
@@ -587,6 +589,15 @@ window.SIGAS_DATA = {
     },
     {
       id: 3,
+      pattern: "Pola Masa Depan (UPS 2–4 Jam)",
+      qEn: "What if electricity goes out for hours, and I still want to cook?",
+      qId: "Bagaimana kalau lampu mati berjam-jam dan saya tetap ingin memasak?",
+      ansSimple: "First, safety comes first, so the valve locks automatically when power is off. For future development, we will add a UPS battery backup system, so users can still cook safely for 2 to 4 hours during a power outage.",
+      pron: "Ferst, seif-ti kams ferst, sou de valv loks o-to-me-tik-li wen pau-er is of. For fyu-cer di-ve-lop-men, wi wil ed e yu-pi-es be-te-ri bek-ap sis-tem, sou yu-zers ken stil kuk seif-li for tu tu for au-ers du-ring e pau-er au-tej.",
+      ansId: "Pertama, keselamatan yang utama, jadi katup mengunci otomatis saat listrik padam. Untuk pengembangan ke depan, kami akan menambahkan sistem baterai cadangan seperti UPS, sehingga pengguna tetap bisa memasak aman selama 2 sampai 4 jam saat listrik padam."
+    },
+    {
+      id: 4,
       pattern: "Pola 'Why?' (Sensor Lantai)",
       qEn: "Why do you put the MQ-6 sensor near the floor?",
       qId: "Kenapa sensor MQ-6 diletakkan terpisah di dekat lantai?",
@@ -595,7 +606,7 @@ window.SIGAS_DATA = {
       ansId: "Karena gas LPG lebih berat dari udara. Saat bocor, gas turun ke lantai dulu. Jadi pod lantai mendeteksi lebih dini sebelum mencapai api kompor."
     },
     {
-      id: 4,
+      id: 5,
       pattern: "Pola 'How?' (Alarm Palsu)",
       qEn: "How do you prevent false alarms from cooking smoke or steam?",
       qId: "Bagaimana mencegah alarm palsu akibat asap atau uap masakan?",
@@ -604,7 +615,7 @@ window.SIGAS_DATA = {
       ansId: "Pertama, kami pakai filter moving average 10 sampel pada 10 Hz. Kedua, gas harus bertahan di atas 400 PPM selama 2 detik sebelum memutus. Di uji dapur nyata, alarm palsunya 0%."
     },
     {
-      id: 5,
+      id: 6,
       pattern: "Pola 'Why?' (Solenoid vs Servo)",
       qEn: "Why did you change from servo motor to solenoid valve?",
       qId: "Kenapa berubah dari motor servo (V1) ke katup solenoid (V2)?",
@@ -613,7 +624,7 @@ window.SIGAS_DATA = {
       ansId: "Karena servo tidak cocok ke semua merek regulator, lambat, dan tetap terbuka saat mati listrik. Solenoid kuningan 25 kali lebih cepat, cocok ke semua selang standar, dan 100% fail-safe."
     },
     {
-      id: 6,
+      id: 7,
       pattern: "Pola Keamanan (Safety Interlock)",
       qEn: "What if someone accidentally opens the valve from the app during a leak?",
       qId: "Bagaimana jika ada yang tidak sengaja menekan buka katup di aplikasi saat gas masih bocor?",
@@ -622,7 +633,7 @@ window.SIGAS_DATA = {
       ansId: "Safety Interlock kami memblokir perintah itu. Aplikasi dan ESP32 menolak membuka katup sampai kadar gas turun di bawah batas aman 200 PPM."
     },
     {
-      id: 7,
+      id: 8,
       pattern: "Pola 'How?' (Instalasi)",
       qEn: "Is it hard to install SIGAS in an existing restaurant?",
       qId: "Apakah sulit memasang SIGAS di dapur restoran yang sudah ada?",
@@ -631,7 +642,7 @@ window.SIGAS_DATA = {
       ansId: "Tidak, tinggal pasang (plug-and-play). Cukup sambung selang LPG standar ke nepel kuningan dan tempel braket ke dinding/meja. Tidak perlu bongkar pipa permanen."
     },
     {
-      id: 8,
+      id: 9,
       pattern: "Pola 'How?' (Panas Solenoid)",
       qEn: "Doesn't the solenoid coil get hot during long cooking hours?",
       qId: "Bukankah koil solenoid menjadi panas jika menyala berjam-jam?",
@@ -640,7 +651,7 @@ window.SIGAS_DATA = {
       ansId: "Ya, koil mencapai sekitar 54°C. Jadi kami merancang boks Dual-Zone ABS dengan sekat panas 3 mm. Hasil uji menunjukkan sisi elektronik tetap sejuk di 32°C."
     },
     {
-      id: 9,
+      id: 10,
       pattern: "Pola Bisnis (Harga & HPP)",
       qEn: "How much does it cost to build and sell?",
       qId: "Berapa biaya produksi dan harga jualnya?",
@@ -649,7 +660,7 @@ window.SIGAS_DATA = {
       ansId: "HPP BOM kami $25,50 per kit, harga jual ritel $88, menghasilkan margin kotor 71%. Langganan cloud opsional $1,99 per bulan."
     },
     {
-      id: 10,
+      id: 11,
       pattern: "Pola Ekspansi (Skala Besar)",
       qEn: "Can SIGAS scale to large commercial kitchens or food courts?",
       qId: "Bisakah SIGAS diperluas untuk dapur besar atau pujasera?",
@@ -658,7 +669,7 @@ window.SIGAS_DATA = {
       ansId: "Ya. Satu aplikasi Flutter bisa memantau puluhan gerai secara real-time. Untuk Fase 2, kami menyiapkan katup manifold tekanan tinggi untuk tabung 50 kg dan log audit K3 6 bulanan."
     },
     {
-      id: 11,
+      id: 12,
       pattern: "Oper Giliran ke Fabian",
       qEn: "(Jika juri menanyakan detail pasar, bisnis, atau proyeksi keuangan)",
       qId: "Cara sopan dan profesional mengoper pertanyaan bisnis ke Fabian",
@@ -667,7 +678,7 @@ window.SIGAS_DATA = {
       ansId: "Terima kasih atas pertanyaan bagus itu. Untuk sisi bisnis dan pasar, rekan saya Fabian akan menjelaskannya secara rinci."
     },
     {
-      id: 12,
+      id: 13,
       pattern: "Kalimat Penyelamat Anti-Blank",
       qEn: "(Jika juri bicara terlalu cepat atau aksennya sulit ditangkap)",
       qId: "Jangan panik! Gunakan 1 dari 2 kalimat sopan ini.",

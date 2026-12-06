@@ -3,265 +3,313 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SIGAS APICTA 2026 — English Fast-Track Tutor & Kamus</title>
+  <title>SIGAS APICTA Tutor</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-mark">SG</div>
+  <div class="app-shell">
+    <!-- SIDEBAR (Desktop) / BOTTOM NAV (Mobile) -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-dot">S</div>
         <div>
-          <h1>SIGAS APICTA Tutor</h1>
-          <p>Belajar Cepat dari 0 · PANCAVIP · Slide 11 · Kamus · Q&amp;A Juri</p>
+          <div class="brand-title">SIGAS Tutor</div>
+          <div class="brand-sub">APICTA Jakarta 2026</div>
         </div>
       </div>
 
-      <div class="topbar-controls">
-        <div class="speed-control" title="Kecepatan suara baca Bahasa Inggris">
-          <span class="ctrl-label">Suara EN:</span>
-          <button type="button" class="speed-btn active" data-rate="0.78">0.78x Pelan</button>
-          <button type="button" class="speed-btn" data-rate="1.0">1.0x Normal</button>
-        </div>
-        <div class="progress-pill" id="global-progress-pill">
-          <span id="global-progress-text">Siap: 0%</span>
-        </div>
-      </div>
-    </div>
+      <nav class="nav-list" aria-label="Navigasi Utama">
+        <button type="button" class="nav-item active" data-tab="roadmap">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Peta 3 Hari</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="pancavip">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>PANCAVIP</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="slide11">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <span>Slide 11</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="dictionary">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Kamus</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="practice">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Latihan</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="qna">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Q&amp;A Juri</span>
+        </button>
+      </nav>
 
-    <nav class="tab-nav" id="tab-nav" aria-label="Menu Utama">
-      <button type="button" class="tab-btn active" data-tab="roadmap">1. Peta 3 Hari</button>
-      <button type="button" class="tab-btn" data-tab="pancavip">2. PANCAVIP &amp; 5 Aturan</button>
-      <button type="button" class="tab-btn" data-tab="slide11">3. Tutor Slide 11</button>
-      <button type="button" class="tab-btn" data-tab="dictionary">4. Kamus SIGAS</button>
-      <button type="button" class="tab-btn" data-tab="practice">5. Latihan &amp; Kuis</button>
-      <button type="button" class="tab-btn" data-tab="qna">6. Simulator Q&amp;A</button>
-    </nav>
-  </header>
-
-  <main class="container">
-    <!-- TAB 1: PETA 3 HARI -->
-    <section id="tab-roadmap" class="tab-panel active">
-      <div class="hero-card">
-        <div class="hero-copy">
-          <span class="eyebrow">APICTA AWARDS JAKARTA 2026 · FAST-TRACK 3 HARI</span>
-          <h2>Target: Paham Struktur Kalimat, Lancar Slide 11, &amp; Anti-Blank Saat Q&amp;A</h2>
-          <p>
-            Dirancang khusus untuk <strong>Hanif (SIGAS — SMK Telkom Purwokerto)</strong>. Semua materi dimulai dari nol memakai rumus <strong>PANCAVIP</strong> dan 100% menggunakan kosakata nyata alat SIGAS. Klik ikon suara <strong>🔊</strong> di mana saja untuk mendengar pelafalan aslinya.
-          </p>
-          <div class="hero-actions">
-            <button type="button" class="btn btn-primary" data-jump="pancavip">Mulai Fondasi PANCAVIP</button>
-            <button type="button" class="btn btn-secondary" data-jump="slide11">Langsung Latihan Slide 11</button>
-            <button type="button" class="btn btn-outline" data-jump="dictionary">Buka Kamus Mini</button>
+      <div class="sidebar-footer">
+        <div class="sidebar-progress">
+          <div class="prog-row">
+            <span>Kesiapan</span>
+            <strong id="global-progress-text">0%</strong>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill" id="global-progress-bar" style="width: 0%;"></div>
           </div>
         </div>
-        <div class="hero-stats">
-          <div class="stat-box">
-            <span class="stat-num" id="stat-roadmap-done">0/12</span>
-            <span class="stat-lbl">Checklist 3 Hari</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-num" id="stat-dict-mastered">0</span>
-            <span class="stat-lbl">Kata Dikuasai</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-num" id="stat-quiz-score">0%</span>
-            <span class="stat-lbl">Skor Kuis Aturan</span>
+
+        <div class="speed-box">
+          <span class="speed-label">Kecepatan Audio</span>
+          <div class="segmented-sm">
+            <button type="button" class="seg-btn active" data-rate="0.78">Pelan</button>
+            <button type="button" class="seg-btn" data-rate="1.0">Normal</button>
           </div>
         </div>
       </div>
+    </aside>
 
-      <div class="section-head">
-        <h3>Peta Belajar Terstruktur (Centang Setelah Selesai)</h3>
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-progress">Reset Progress</button>
-      </div>
-      <div id="roadmap-grid" class="roadmap-grid"></div>
-    </section>
-
-    <!-- TAB 2: PANCAVIP & 5 ATURAN EMAS -->
-    <section id="tab-pancavip" class="tab-panel">
-      <div class="section-head">
-        <div>
-          <h3>A. Bedah 8 Part of Speech — Jembatan Keledai P-A-N-C-A-V-I-P</h3>
-          <p class="sub">Klik kartu untuk mendengar contoh pengucapannya. Setiap kalimat Inggris hanya merangkai 8 jenis kata ini.</p>
+    <!-- MAIN CONTENT -->
+    <div class="main-wrap">
+      <!-- MOBILE HEADER -->
+      <header class="mobile-header">
+        <div class="mobile-brand">
+          <span class="logo-dot sm">S</span>
+          <strong>SIGAS Tutor</strong>
         </div>
-      </div>
-      <div id="pancavip-grid" class="pancavip-grid"></div>
-
-      <div class="section-head mt-lg">
-        <div>
-          <h3>B. 5 Aturan Emas Susunan Kata (Supaya Tidak Kebalik Lagi)</h3>
-          <p class="sub">Pahami 5 aturan ini dan kamu akan mengerti KENAPA urutan kata Inggris seperti itu.</p>
-        </div>
-      </div>
-      <div id="rules-list" class="rules-list"></div>
-
-      <div class="section-head mt-lg">
-        <div>
-          <h3>C. Bedah Kalimat Interaktif (Klik Setiap Kata!)</h3>
-          <p class="sub">Pilih kalimat Slide 11 atau Q&amp;A di bawah, lalu klik kata mana saja untuk melihat jenis PANCAVIP, arti, dan alasan posisinya.</p>
-        </div>
-      </div>
-      <div class="dissector-card">
-        <div class="dissector-selector" id="dissector-selector"></div>
-        <div class="dissector-sentence-wrap">
-          <div id="dissector-tokens" class="dissector-tokens"></div>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-speak-dissect">🔊 Dengarkan Kalimat</button>
-        </div>
-        <div id="dissector-meaning" class="dissector-meaning"></div>
-        <div id="dissector-detail" class="dissector-detail">
-          Klik salah satu kata di atas untuk melihat bedah PANCAVIP dan alasannya.
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: TUTOR SLIDE 11 -->
-    <section id="tab-slide11" class="tab-panel">
-      <div class="slide-toolbar">
-        <div>
-          <span class="eyebrow">SLIDE 11 · BUILT ON PROVEN TECHNOLOGY</span>
-          <h3>Tutor Presentasi &amp; Tunjuk Fisik Alat SIGAS</h3>
-          <p class="sub">Target durasi: <strong>25–35 detik</strong>. Beri jeda 1 detik setiap berpindah menunjuk komponen.</p>
-        </div>
-        <div class="stopwatch-box">
-          <div class="timer-display" id="timer-display">00.0 dtk</div>
-          <div class="timer-status" id="timer-status">Target: 25–35 dtk</div>
-          <div class="timer-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-timer-toggle">Mulai Timer</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-timer-reset">Reset</button>
+        <div class="mobile-right">
+          <div class="segmented-sm">
+            <button type="button" class="seg-btn active" data-rate="0.78">0.78x</button>
+            <button type="button" class="seg-btn" data-rate="1.0">1.0x</button>
           </div>
+          <span class="mobile-pct" id="mobile-progress-text">0%</span>
         </div>
-      </div>
+      </header>
 
-      <div class="mode-bar">
-        <div class="mode-pills" id="slide-mode-pills">
-          <button type="button" class="mode-pill active" data-mode="full">Mode 1: Teks Penuh + Cara Baca</button>
-          <button type="button" class="mode-pill" data-mode="cue">Mode 2: Kartu Kata Kunci</button>
-          <button type="button" class="mode-pill" data-mode="blank">Mode 3: Uji Ingatan (Tutup Teks)</button>
-        </div>
-        <div class="slide-audio-controls">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-play-all-slide">🔊 Putar Semua (1–7)</button>
-          <button type="button" class="btn btn-outline btn-sm" id="btn-stop-speech">⏹ Stop Suara</button>
-        </div>
-      </div>
+      <main class="content">
+        <!-- ================= TAB 1: PETA 3 HARI ================= -->
+        <section id="tab-roadmap" class="panel active">
+          <header class="page-head">
+            <p class="kicker">APICTA Jakarta 2026 · Persiapan 3 Hari</p>
+            <h1>Belajar Cepat dari 0 untuk Presentasi &amp; Q&amp;A</h1>
+            <p class="lead">Fokus satu langkah dalam satu waktu. Klik ikon suara di materi mana pun untuk mendengar pelafalan Bahasa Inggrisnya.</p>
+          </header>
 
-      <div id="slide11-steps" class="slide11-steps"></div>
-    </section>
-
-    <!-- TAB 4: KAMUS MINI SIGAS -->
-    <section id="tab-dictionary" class="tab-panel">
-      <div class="section-head">
-        <div>
-          <h3>Kamus Mini SIGAS &amp; APICTA (Super Lengkap + Audio)</h3>
-          <p class="sub">Cari kata Inggris atau Indonesia, filter berdasarkan kategori atau PANCAVIP, klik <strong>🔊</strong> untuk mendengar, dan centang jika sudah hafal.</p>
-        </div>
-        <div class="dict-counter" id="dict-counter">Menampilkan 0 kata</div>
-      </div>
-
-      <div class="dict-controls">
-        <input type="search" id="dict-search" class="search-input" placeholder="Cari kata... (contoh: valve, katup, detect, jadwal, offline)">
-        <select id="dict-cat-filter" class="select-input">
-          <option value="all">Semua Kategori</option>
-          <option value="Hardware">Hardware &amp; Alat</option>
-          <option value="Software">Software &amp; IoT</option>
-          <option value="Safety">Safety &amp; Pengujian</option>
-          <option value="Business">Bisnis &amp; APICTA</option>
-          <option value="Core">Kata Inti (Verb/Adj/Conj)</option>
-          <option value="Phrase">Frasa Presentasi &amp; Q&amp;A</option>
-        </select>
-        <select id="dict-pos-filter" class="select-input">
-          <option value="all">Semua PANCAVIP</option>
-          <option value="Pronoun">P - Pronoun</option>
-          <option value="Adjective">A - Adjective</option>
-          <option value="Noun">N - Noun</option>
-          <option value="Conjunction">C - Conjunction</option>
-          <option value="Adverb">A - Adverb</option>
-          <option value="Verb">V - Verb</option>
-          <option value="Interjection">I - Interjection</option>
-          <option value="Preposition">P - Preposition</option>
-          <option value="Phrase">Frasa Siap Pakai</option>
-        </select>
-        <label class="toggle-check">
-          <input type="checkbox" id="dict-unmastered-only">
-          <span>Belum hafal saja</span>
-        </label>
-      </div>
-
-      <div id="dict-grid" class="dict-grid"></div>
-    </section>
-
-    <!-- TAB 5: LATIHAN & KUIS -->
-    <section id="tab-practice" class="tab-panel">
-      <div class="practice-tabs">
-        <button type="button" class="mode-pill active" data-practice="quiz">Latihan A: Kuis 5 Aturan Emas (12 Soal)</button>
-        <button type="button" class="mode-pill" data-practice="builder">Latihan B: Susun Kalimat SIGAS (8 Soal)</button>
-      </div>
-
-      <!-- QUIZ -->
-      <div id="practice-quiz" class="practice-pane active">
-        <div class="quiz-card">
-          <div class="quiz-meta">
-            <span id="quiz-progress">Soal 1 / 12</span>
-            <span id="quiz-score-badge" class="badge">Benar: 0</span>
-          </div>
-          <h3 id="quiz-question" class="quiz-question"></h3>
-          <p id="quiz-hint" class="quiz-hint"></p>
-          <div id="quiz-options" class="quiz-options"></div>
-          <div id="quiz-feedback" class="quiz-feedback hidden"></div>
-          <div class="quiz-nav">
-            <button type="button" class="btn btn-outline btn-sm" id="btn-quiz-restart">Ulangi Kuis</button>
-            <button type="button" class="btn btn-primary btn-sm hidden" id="btn-quiz-next">Soal Berikutnya →</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- WORD BUILDER -->
-      <div id="practice-builder" class="practice-pane">
-        <div class="quiz-card">
-          <div class="quiz-meta">
-            <span id="builder-progress">Latihan 1 / 8</span>
-            <span id="builder-rule-tag" class="badge"></span>
-          </div>
-          <p class="builder-prompt-label">Terjemahkan kalimat ini ke Bahasa Inggris dengan mengklik kata secara berurutan:</p>
-          <h3 id="builder-indo" class="quiz-question"></h3>
-          <div id="builder-answer-zone" class="builder-zone answer-zone">
-            <span class="placeholder-txt">Klik potongan kata di bawah untuk menyusun kalimat...</span>
-          </div>
-          <div id="builder-bank" class="builder-zone bank-zone"></div>
-          <div id="builder-feedback" class="quiz-feedback hidden"></div>
-          <div class="quiz-nav">
-            <div>
-              <button type="button" class="btn btn-outline btn-sm" id="btn-builder-clear">Bersihkan</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-builder-check">Cek Jawaban</button>
+          <div class="metrics-strip">
+            <div class="metric">
+              <span class="metric-val" id="stat-roadmap-done">0/12</span>
+              <span class="metric-lbl">Checklist Selesai</span>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-builder-next">Kalimat Berikutnya →</button>
+            <div class="metric">
+              <span class="metric-val" id="stat-dict-mastered">0/89</span>
+              <span class="metric-lbl">Kosakata Hafal</span>
+            </div>
+            <div class="metric">
+              <span class="metric-val" id="stat-quiz-score">0%</span>
+              <span class="metric-lbl">Skor Kuis Terbaik</span>
+            </div>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- TAB 6: SIMULATOR Q&A JURI -->
-    <section id="tab-qna" class="tab-panel">
-      <div class="qna-banner">
-        <div>
-          <span class="eyebrow">SIMULATOR Q&amp;A DEWAN JURI INTERNASIONAL</span>
-          <h3>12 Pertanyaan Wajib APICTA + Pola Jawaban Anti-Blank</h3>
-          <p class="sub">Klik <strong>🔊 Dengarkan Juri</strong> untuk latihan mendengar pertanyaan tanpa melihat teks, jawab dulu dengan suaramu, lalu buka kartu jawabannya.</p>
-        </div>
-        <div class="qna-banner-actions">
-          <button type="button" class="btn btn-primary" id="btn-random-qna">🎲 Acak Pertanyaan Juri</button>
-          <button type="button" class="btn btn-outline" id="btn-toggle-all-qna">Tutup / Buka Semua Jawaban</button>
-        </div>
-      </div>
+          <div class="quick-links">
+            <button type="button" class="btn btn-dark" data-jump="pancavip">Mulai PANCAVIP</button>
+            <button type="button" class="btn btn-light" data-jump="slide11">Latihan Slide 11</button>
+            <button type="button" class="btn btn-light" data-jump="qna">Simulasi Q&amp;A Juri</button>
+          </div>
 
-      <div id="qna-spotlight" class="qna-spotlight hidden"></div>
-      <div id="qna-grid" class="qna-grid"></div>
-    </section>
-  </main>
+          <div class="toolbar-row">
+            <div class="segmented" id="day-switcher">
+              <button type="button" class="seg-tab active" data-day="0">Hari 1 · Fondasi</button>
+              <button type="button" class="seg-tab" data-day="1">Hari 2 · Q&amp;A</button>
+              <button type="button" class="seg-tab" data-day="2">Hari 3 · Panggung</button>
+            </div>
+            <button type="button" class="link-btn" id="btn-reset-progress">Reset progres</button>
+          </div>
 
-  <footer class="app-footer">
-    SIGAS Team · SMK Telkom Purwokerto · APICTA Awards Jakarta 2026 (7–12 Desember 2026) · 100% Offline Web Tutor
-  </footer>
+          <div id="roadmap-stage" class="surface-card"></div>
+        </section>
+
+        <!-- ================= TAB 2: PANCAVIP ================= -->
+        <section id="tab-pancavip" class="panel">
+          <header class="page-head">
+            <p class="kicker">Fondasi Bahasa Inggris dari 0</p>
+            <h1>PANCAVIP &amp; 5 Aturan Emas</h1>
+            <p class="lead">Pahami jenis kata dan pola susunan kalimat agar tidak perlu menghafal secara buta.</p>
+          </header>
+
+          <div class="segmented mb-md" id="grammar-switcher">
+            <button type="button" class="seg-tab active" data-sub="pos">8 Jenis Kata (PANCAVIP)</button>
+            <button type="button" class="seg-tab" data-sub="rules">5 Aturan Emas</button>
+            <button type="button" class="seg-tab" data-sub="dissect">Bedah Kalimat</button>
+          </div>
+
+          <div id="sub-pos" class="sub-panel active">
+            <div id="pancavip-grid" class="clean-grid-2"></div>
+          </div>
+
+          <div id="sub-rules" class="sub-panel">
+            <div id="rules-list" class="stack-md"></div>
+          </div>
+
+          <div id="sub-dissect" class="sub-panel">
+            <div class="surface-card">
+              <div class="pill-row mb-sm" id="dissector-selector"></div>
+              <div class="dissect-bar">
+                <div id="dissector-tokens" class="token-row"></div>
+                <button type="button" class="icon-pill-btn" id="btn-speak-dissect">
+                  <svg class="ic-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  Dengar
+                </button>
+              </div>
+              <p id="dissector-meaning" class="muted-line"></p>
+              <div id="dissector-detail" class="inspector-box">
+                Klik kata mana saja di atas untuk melihat jenis PANCAVIP dan alasan urutannya.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 3: SLIDE 11 ================= -->
+        <section id="tab-slide11" class="panel">
+          <header class="page-head row-head">
+            <div>
+              <p class="kicker">Slide 11 · Built on Proven Technology</p>
+              <h1>Tutor Tunjuk Fisik Alat</h1>
+              <p class="lead">Target durasi 25–35 detik. Beri jeda 1 detik setiap berpindah menunjuk komponen.</p>
+            </div>
+            <div class="timer-pill-card">
+              <div class="timer-num" id="timer-display">00.0s</div>
+              <div class="timer-hint" id="timer-status">Target 25–35 dtk</div>
+              <div class="timer-btns">
+                <button type="button" class="btn btn-dark btn-xs" id="btn-timer-toggle">Mulai</button>
+                <button type="button" class="btn btn-light btn-xs" id="btn-timer-reset">Reset</button>
+              </div>
+            </div>
+          </header>
+
+          <div class="toolbar-row">
+            <div class="segmented" id="slide-mode-pills">
+              <button type="button" class="seg-tab active" data-mode="full">Teks Penuh</button>
+              <button type="button" class="seg-tab" data-mode="cue">Kata Kunci</button>
+              <button type="button" class="seg-tab" data-mode="blank">Uji Ingatan</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-light btn-sm" id="btn-slide-view-toggle">Mode: Fokus 1 Kartu</button>
+              <button type="button" class="btn btn-light btn-sm" id="btn-play-all-slide">Putar Semua</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-stop-speech">Stop</button>
+            </div>
+          </div>
+
+          <div id="slide11-steps"></div>
+        </section>
+
+        <!-- ================= TAB 4: KAMUS ================= -->
+        <section id="tab-dictionary" class="panel">
+          <header class="page-head row-head">
+            <div>
+              <p class="kicker">Kamus Mini Khusus SIGAS &amp; APICTA</p>
+              <h1>Kosakata &amp; Pelafalan</h1>
+              <p class="lead">Cari kata Inggris atau Indonesia, klik ikon speaker untuk dengar, lalu tandai jika sudah hafal.</p>
+            </div>
+            <span class="count-tag" id="dict-counter">0 kata</span>
+          </header>
+
+          <div class="search-bar-wrap">
+            <input type="search" id="dict-search" class="clean-input" placeholder="Cari kata (misal: valve, katup, UPS, detect, jadwal)...">
+            <select id="dict-pos-filter" class="clean-select">
+              <option value="all">Semua PANCAVIP</option>
+              <option value="Noun">N · Noun</option>
+              <option value="Verb">V · Verb</option>
+              <option value="Adjective">A · Adjective</option>
+              <option value="Adverb">A · Adverb</option>
+              <option value="Conjunction">C · Conjunction</option>
+              <option value="Preposition">P · Preposition</option>
+              <option value="Phrase">Frasa Siap Pakai</option>
+            </select>
+            <label class="inline-check">
+              <input type="checkbox" id="dict-unmastered-only">
+              <span>Belum hafal</span>
+            </label>
+          </div>
+
+          <div class="pill-row mb-md" id="dict-cat-pills">
+            <button type="button" class="filter-pill active" data-cat="all">Semua</button>
+            <button type="button" class="filter-pill" data-cat="Hardware">Hardware</button>
+            <button type="button" class="filter-pill" data-cat="Software">Software</button>
+            <button type="button" class="filter-pill" data-cat="Safety">Safety</button>
+            <button type="button" class="filter-pill" data-cat="Business">Bisnis</button>
+            <button type="button" class="filter-pill" data-cat="Core">Kata Inti</button>
+            <button type="button" class="filter-pill" data-cat="Phrase">Frasa</button>
+          </div>
+
+          <div id="dict-list" class="surface-card dict-list"></div>
+        </section>
+
+        <!-- ================= TAB 5: LATIHAN ================= -->
+        <section id="tab-practice" class="panel">
+          <header class="page-head">
+            <p class="kicker">Latihan Refleks</p>
+            <h1>Kuis Aturan &amp; Susun Kalimat</h1>
+            <p class="lead">Uji pemahaman 5 Aturan Emas dan latih menyusun kalimat SIGAS tanpa melihat catatan.</p>
+          </header>
+
+          <div class="segmented mb-md" id="practice-switcher">
+            <button type="button" class="seg-tab active" data-practice="quiz">Kuis 5 Aturan (12 Soal)</button>
+            <button type="button" class="seg-tab" data-practice="builder">Susun Kalimat (8 Soal)</button>
+          </div>
+
+          <div id="practice-quiz" class="sub-panel active">
+            <div class="surface-card pad-lg">
+              <div class="meta-row">
+                <span id="quiz-progress">Soal 1 / 12</span>
+                <span id="quiz-score-badge" class="subtle-pill">Benar: 0</span>
+              </div>
+              <h2 id="quiz-question" class="prompt-title"></h2>
+              <p id="quiz-hint" class="muted-line"></p>
+              <div id="quiz-options" class="option-list"></div>
+              <div id="quiz-feedback" class="feedback-box hidden"></div>
+              <div class="foot-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-quiz-restart">Ulangi</button>
+                <button type="button" class="btn btn-dark btn-sm hidden" id="btn-quiz-next">Lanjut</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="practice-builder" class="sub-panel">
+            <div class="surface-card pad-lg">
+              <div class="meta-row">
+                <span id="builder-progress">Latihan 1 / 8</span>
+                <span id="builder-rule-tag" class="subtle-pill"></span>
+              </div>
+              <p class="muted-line">Susun potongan kata menjadi terjemahan Bahasa Inggris yang tepat:</p>
+              <h2 id="builder-indo" class="prompt-title"></h2>
+              <div id="builder-answer-zone" class="drop-zone"></div>
+              <div id="builder-bank" class="chip-bank"></div>
+              <div id="builder-feedback" class="feedback-box hidden"></div>
+              <div class="foot-actions">
+                <div class="btn-group">
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-builder-clear">Bersihkan</button>
+                  <button type="button" class="btn btn-light btn-sm" id="btn-builder-check">Cek Jawaban</button>
+                </div>
+                <button type="button" class="btn btn-dark btn-sm" id="btn-builder-next">Berikutnya</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 6: Q&A JURI ================= -->
+        <section id="tab-qna" class="panel">
+          <header class="page-head row-head">
+            <div>
+              <p class="kicker">Simulasi Dewan Juri APICTA</p>
+              <h1>13 Pertanyaan Wajib &amp; Jawaban Simpel</h1>
+              <p class="lead">Termasuk antisipasi listrik padam berjam-jam (rencana baterai UPS 2–4 jam). Klik baris pertanyaan untuk membuka jawaban.</p>
+            </div>
+            <button type="button" class="btn btn-dark" id="btn-random-qna">Acak 1 Pertanyaan</button>
+          </header>
+
+          <div id="qna-spotlight" class="spotlight-card hidden"></div>
+          <div id="qna-list" class="surface-card qna-accordion"></div>
+        </section>
+      </main>
+    </div>
+  </div>
 
   <script src="data.js"></script>
   <script src="app.js"></script>
